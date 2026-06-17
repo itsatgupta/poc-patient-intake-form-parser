@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Intake Form Parser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-industry {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            color: #1e293b;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: #64748b;
+            margin-left: 8px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+
+        .form-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #1e293b;
+            font-family: inherit;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 12px;
+            color: #991b1b;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 12px;
+            color: #15803d;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .copy-btn {
+            background: #10b981;
+            color: white;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+        }
+
+        .copy-btn:disabled {
+            background: #cbd5e1;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 48px;
+        }
+
+        footer a {
+            color: #6366f1;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .icon-check {
+            display: inline-block;
+            color: #10b981;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="header-industry">Healthcare & Private Practices</div>
+            <h1 class="header-title">Patient Intake Form Parser</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- Input Section -->
+            <div class="card">
+                <h2>Raw Patient Intake Text</h2>
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Paste unstructured patient intake notes or any patient information text below</p>
+                <textarea id="rawText" placeholder="Patient intake text...">Patient Name: John Michael Thompson
+Date of Birth: January 15, 1978
+Chief Complaint: Persistent lower back pain for 3 weeks
+
+Medical History:
+- Hypertension (diagnosed 2015, controlled)
+- Type 2 Diabetes Mellitus (diagnosed 2018)
+- Previous lumbar strain injury 2010
+- Mild osteoarthritis in knees
+
+Current Medications:
+- Lisinopril 10mg daily for blood pressure
+- Metformin 500mg twice daily for diabetes
+- Ibuprofen 400mg as needed for pain
+
+Allergies:
+- Penicillin (rash)
+- Sulfonamides (severe reaction)
+
+Last physical exam: 6 months ago, unremarkable findings</textarea>
+                <div class="button-group">
+                    <button class="btn-primary" id="parseBtn" onclick="parseIntake()">
+                        Parse Form
+                    </button>
+                    <span class="hint-text">Try it →</span>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="card">
+                <h2>Extracted Patient Data</h2>
+                <div id="outputMessage" style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Results will appear here after parsing</div>
+                <div class="results-container" id="resultsContainer">
+                    <div id="errorMessage" class="error" style="display: none;"></div>
+                    <div id="successMessage" class="success" style="display: none;"><span class="icon-check">✓</span>Form data extracted successfully</div>
+                    
+                    <div class="form-section">
+                        <div class="two-col">
+                            <div class="form-field">
+                                <label>Full Name</label>
+                                <input type="text" id="fullName" readonly value="">
+                            </div>
+                            <div class="form-field">
+                                <label>Date of Birth</label>
+                                <input type="text" id="dateOfBirth" readonly value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-field">
+                            <label>Chief Complaint</label>
+                            <textarea id="chiefComplaint" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-field">
+                            <label>Medical History</label>
+                            <textarea id="medicalHistory" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-field">
+                            <label>Current Medications</label>
+                            <textarea id="medications" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-field">
+                            <label>Allergies</label>
+                            <textarea id="allergies" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">
+                            Copy to EHR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Powered by Bharat AI · connect <a href="mailto:atulmca@yahoo.com">atulmca@yahoo.com</a>
+    </footer>
+
+    <script>
+        async function parseIntake() {
+            const rawText = document.getElementById('rawText').value.trim();
+            
+            if (!rawText) {
+                showError('Please enter patient intake text');
+                return;
+            }
+
+            const parseBtn = document.getElementById('parseBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const outputMessage = document.getElementById('outputMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+
+            parseBtn.disabled = true;
+            parseBtn.innerHTML = '<span class="spinner"></span>Parsing...';
+            resultsContainer.classList.remove('show');
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            outputMessage.textContent = 'Processing your intake form...';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-haiku-4-5-20251001',
+                        messages: [
+                            {
+                                role: 'user',
+                                content: `You are a medical data extraction specialist. Extract the following information from the patient intake text and return ONLY a valid JSON object with these exact keys: fullName, dateOfBirth, chiefComplaint, medicalHistory, medications, allergies. If any field is not found, use an empty string or empty array as appropriate. For lists, use a simple string with items separated by newlines.
+
+Patient Intake Text:
+${rawText}
+
+Return ONLY the JSON object, no additional text.`
+                            }
+                        ]
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'API request failed');
+                }
+
+                const data = await response.json();
+                const content = data.content[0].text;
+
+                let parsedData;
+                try {
+                    parsedData = JSON.parse(content);
+                } catch (e) {
+                    const jsonMatch = content.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        parsedData = JSON.parse(jsonMatch[0]);
+                    } else {
+                        throw new Error('Could not extract JSON from response');
+                    }
+                }
+
+                document.getElementById('fullName').value = parsedData.fullName || '';
+                document.getElementById('dateOfBirth').value = parsedData.dateOfBirth || '';
+                document.getElementById('chiefComplaint').value = parsedData.chiefComplaint || '';
+                document.getElementById('medicalHistory').value = typeof parsedData.medicalHistory === 'string' ? parsedData.medicalHistory : (Array.isArray(parsedData.medicalHistory) ? parsedData.medicalHistory.join('\n') : '');
+                document.getElementById('medications').value = typeof parsedData.medications === 'string' ? parsedData.medications : (Array.isArray(parsedData.medications) ? parsedData.medications.join('\n') : '');
+                document.getElementById('allergies').value = typeof parsedData.allergies === 'string' ? parsedData.allergies : (Array.isArray(parsedData.allergies) ? parsedData.allergies.join('\n') : '');
+
+                resultsContainer.classList.add('show');
+                successMessage.style.display = 'block';
+                outputMessage.textContent = 'Edit the extracted data below as needed';
+
+            } catch (error) {
+                showError('Error parsing form: ' + error.message);
+            } finally {
+                parseBtn.disabled = false;
+                parseBtn.innerHTML = 'Parse Form';
+            }
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            document.getElementById('resultsContainer').classList.add('show');
+            document.getElementById('outputMessage').textContent = 'An error occurred while processing';
+        }
+
+        function copyToClipboard() {
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                chiefComplaint: document.getElementById('chiefComplaint').value,
+                medicalHistory: document.getElementById('medicalHistory').value,
+                medications: document.getElementById('medications').value,
+                allergies: document.getElementById('allergies').value
+            };
+
+            const text = `PATIENT INTAKE FORM
+===================
+Full Name: ${data.fullName}
+Date of Birth: ${data.dateOfBirth}
+
+CHIEF COMPLAINT:
+${data.chiefComplaint}
+
+MEDICAL HISTORY:
+${data.medicalHistory}
+
+CURRENT MEDICATIONS:
+${data.medications}
+
+ALLERGIES:
+${data.allergies}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✓ Copied to Clipboard';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+    </script>
+</body>
+</html>
